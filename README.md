@@ -8,11 +8,40 @@ information-theoretic limits of that recovery are.
 
 This is self-directed, AI-assisted research. See [PROVENANCE.md](PROVENANCE.md)
 for the division of labour, validation procedures, and the status of
-independent checks.
+independent checks. The "audit" files under `archive/ai_execution/` and
+`ml_paper/HUMAN_AUDIT_SIM_*` were simulated by an AI model; no independent
+human audit has taken place, and no paper from this repository has been
+submitted.
 
-## Current Result: Model-Conditional Minimax Risk Bound
+## Status (December 2026): line stopped
 
-The main result of the current phase (exp76–80) is a computable lower bound
+This research line is closed. A review on 6 Dec 2026 found:
+
+- **Both questions are already answered in the literature.** That corrections
+  to scaling dominate exponent error at small system sizes is standard
+  finite-size-scaling practice, and the "minimax floor" below is an
+  application of existing optimal-recovery machinery (Donoho 1994;
+  Armstrong & Kolesár 2018). Unsupervised PCA detection of the Ising
+  transition is a 2016 result (Wang, PRB 94, 195105).
+- **The floor restates its assumption.** Its value is set mainly by the
+  declared correction bound `U` (floor 0.44 → 0.077 as `U` goes 4 → 0.1), and
+  `U` cannot be certified from data.
+- **The only positive control does not reproduce.** exp52d reported Ising
+  ν ≈ 1.07; regenerating it (exp85c/86) gives 1/ν = 0.55–0.70 (ν ≈ 1.4–1.8)
+  against the exact 1/ν = 1. The floor numbers therefore have no validated
+  external anchor.
+- **The BD recovery claim was retracted on 28 Aug 2026.** After the estimator
+  weight bug was fixed, the BD interval at `U = 0.5` is [−0.63, 1.44], wider
+  than the physical range of α.
+
+What remains is a documented clustering negative (exp62–75) and a
+model-conditional bound that is arithmetically correct for its declared class.
+Sections below are kept as a record and have been corrected where they
+contradicted these findings.
+
+## Main Result: Model-Conditional Minimax Risk Bound
+
+The main result of the second phase (exp76–80) is a computable lower bound
 for finite-size-scaling (FSS) exponent estimation:
 
 > Under the specified bounded correction class, Gaussian observation model,
@@ -31,23 +60,35 @@ threshold. The calculation is implemented in
 
 The bound does not prove that the earlier clustering failures were inevitable:
 those experiments used richer feature sets than the `W_sat` ladder covered by
-the construction.
+the construction. The floor's value is driven mainly by the declared
+correction bound `U`, which cannot be certified from data, and the
+construction is standard modulus-of-continuity machinery (Donoho 1994;
+Armstrong & Kolesár 2018) applied to FSS rather than a new bound.
 
-The companion positive result is an amortized estimator (trained on a prior over
-correction families) that recovers BD's roughness exponent — α̂ = 0.522, honest
-interval ≈ 0.50 ± 0.05 (syst) ± 0.03 (stat) — where classical ansatz-fitting
-gives a scatter of 0.36–0.70. The estimator operates near the information limit
-for the declared correction class.
+**Known issue (not fixed).** The bisection in `floor()` in
+`experiments/77_minimax_floor.py` returns the bracket midpoint
+`0.5*(lo+hi)` rather than the last verified feasible point `lo`. The returned
+value can therefore sit slightly on the infeasible side, so the floors are not
+certified lower bounds as stated. The effect is small (about 0.15% on the
+floor, below the 2.5e-3 bisection tolerance); the fix is to return `lo`.
 
-## Current Phase: The Observable-Information Hierarchy (exp81-83, in progress)
+**Retracted (28 Aug 2026).** An earlier version of this README described an
+amortized estimator that "recovers BD's roughness exponent" (α̂ = 0.522). That
+claim is retracted. After the estimator's affine-weight bug was fixed (exp86),
+the BD interval at `U = 0.5` is [−0.63, 1.44]. It covers α = 0.5 but is wider
+than the physical range of α, so it carries no information about BD. See
+`ml_paper/CLAIMS_REGISTER.md`.
+
+## Last Phase: The Observable-Information Hierarchy (exp81-86, stopped)
 
 The floor is estimator-agnostic but **observable-conditional**: it bounds
 inference from the declared summary (the W_sat ladder), not from richer data.
-Exp81-83 turn that scope condition into the current research object: floors
+Exp81-86 turned that scope condition into the research object: floors
 across the observable hierarchy (single summary → multi-channel summaries →
 spectra → raw configurations) on an exactly solvable fractional-EW testbed
-where every level has closed-form information, and determine when richer
-observables buy exponent resolution. Plan: `ml_paper/EXP81_PLAN.md`; theory:
+where every level has closed-form information, to determine when richer
+observables buy exponent resolution. This phase was stopped in December 2026
+(see Status). Plan: `ml_paper/EXP81_PLAN.md`; theory:
 `ml_paper/THEORY_minimax_floor.md` Appendix F. AI execution records are kept in
 the clearly labelled `archive/ai_execution/` directory and are not scientific
 evidence; see `PROVENANCE.md`.
@@ -89,13 +130,15 @@ the full richer-feature clustering result.
   construction gives D²(0.1) ≈ 1.3×10⁻⁷; the corresponding calculation
   requires ~160,000 seeds to make that selected pair separable at the stated
   threshold.
-- An amortized estimator that declares a correction prior bridges the
-  Bayes–minimax gap, with its interval sitting just above the floor for the
-  declared correction class.
-- The Ising finite-size-scaling experiments (exp52d) are the cleanest positive
-  result: PCA features recover ν ≈ 1.07, ~7% from the exact value.
-- The floor framework explains Ising precision: exact-solution constraints on
-  the correction class are worth ~5–6× in resolution at that design.
+  This figure is a property of the declared class (|u| ≤ 4, ω ∈ [0.3, 2.5]),
+  not of BD or KPZ.
+- ~~An amortized estimator bridges the Bayes–minimax gap for BD.~~ Retracted
+  28 Aug 2026: the fixed BD interval is [−0.63, 1.44] (see above).
+- ~~exp52d is the cleanest positive result (Ising ν ≈ 1.07).~~ Does not
+  reproduce: regenerated in exp85c/86, the same collapse gives
+  1/ν = 0.55–0.70 against the exact value 1.
+- ~~The floor framework explains Ising precision.~~ Withdrawn, since the
+  exp52d anchor it relied on did not reproduce.
 
 ## Representative Results
 
@@ -107,9 +150,9 @@ the full richer-feature clustering result.
   to near parity with raw multi-L features under a matched five-seed sweep.
 - **Exp 75: classical extrapolation fails.** ω=1 fit gives EW→0.70, KPZ→0.59
   (known 0.5). Systematic uncertainty dominates statistics by ~10×.
-- **Exp 76: amortized estimator recovers BD.** BD: α̂ = 0.522 [0.482, 0.529];
-  honest α̂ ≈ 0.50 ± 0.05(syst) ± 0.03(stat). Classical scatter: 0.36–0.70.
-  Leave-one-family-out: robust to prior family choice.
+- **Exp 76: amortized estimator on BD (retracted).** Originally reported
+  α̂ = 0.522 [0.482, 0.529]. After the weight fix in exp86, the U=0.5 interval
+  is [−0.63, 1.44]: uninformative. Classical scatter: 0.36–0.70.
 - **Exp 77: minimax floor.** D²(0.1) ≈ 1.3×10⁻⁷. Floor m=24: BD 0.27,
   others 0.44. Nearly flat in seeds; falls 0.44→0.14 from L_max 256→16384.
   Value of correction knowledge: u_max 4→0.1 shrinks floor 0.44→0.077.
@@ -122,21 +165,22 @@ the full richer-feature clustering result.
   Δα·(1-e^{-ωx})^N; substitution t=e^{-ωx} reduces to polynomial approximation
   of log.
 - **Exp 80: floor transfers.** β floor ≈0.07–0.08 (EW/KPZ β-gap at floor);
-  Ising ν: agnostic floor 0.31–0.39, strict floor 0.05–0.13 — exp52d's 7.3%
-  deviation is consistent with the strict bound.
-- **Exp 52d: Ising PCA-FSS.** PCA features recover ν ≈ 1.07, about 7% from the
-  exact value. Positive control.
+  Ising ν: agnostic floor 0.31–0.39, strict floor 0.05–0.13. (The comparison
+  to exp52d's 7.3% deviation is withdrawn: exp52d does not reproduce.)
+- **Exp 52d: Ising PCA-FSS (does not reproduce).** Originally reported
+  ν ≈ 1.07 from a stored summary only. Regenerated in exp85c/86, the same
+  collapse gives 1/ν = 0.55–0.70 (exact 1). Not a valid positive control.
 
 ## Repository Structure
 
 ```text
 experiments/              Numbered experiment scripts, each mostly self-contained
-  52d_ising_finite_size_scaling.py   Ising PCA-FSS positive control
+  52d_ising_finite_size_scaling.py   Ising PCA-FSS (did not reproduce)
   62_feature_space_clustering.py     Spatial gradient feature clustering
   63_temporal_features.py            Temporal feature benchmark
   64_multiscale_peel.py              Coarse-graining and hierarchical peeling
   75_correction_to_scaling.py        Classical ansatz fits (exp75)
-  76_amortized_extrapolation.py      Amortized estimator (exp76, main result)
+  76_amortized_extrapolation.py      Amortized estimator (exp76, BD claim retracted)
   76b_regenerate_ladders.py          Per-seed W_sat generation (exp76b)
   77_minimax_floor.py                Le Cam floor computation (exp77)
   78_referee_checks.py               Referee-proofing checks (exp78)
@@ -154,8 +198,8 @@ ml_paper/
                              algebraic details)
   CLAIMS_REGISTER.md        All claims mapped to evidence (two-part: clustering
                              exp62–75, conditional risk bounds exp76–80)
-  MANUSCRIPT_OUTLINE.md     Paper outlines: floor paper (primary, MLST target)
-                             + clustering paper (secondary)
+  MANUSCRIPT_OUTLINE.md     Draft paper outlines (never submitted; line
+                             stopped Dec 2026)
 
 archive/ai_execution/       Historical AI prompts, handoffs, and simulated audits
 
@@ -192,7 +236,7 @@ Run smoke tests:
 python -m pytest -q
 ```
 
-### Current-phase experiments (model-conditional risk-bound arc, exp75–80)
+### Risk-bound experiments (exp75–80)
 
 ```bash
 # Classical fits (exp75 — shows failure)
